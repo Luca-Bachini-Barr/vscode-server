@@ -165,11 +165,17 @@ configure_mcp_connectors() {
           echo "WARNING: MCP connector 'home-assistant' requested but HOMEASSISTANT_URL/HOMEASSISTANT_TOKEN are not set; skipping"
           continue
         fi
+        # ha-mcp@latest tracks upstream, which raises its minimum Python
+        # over time (9.3.0 requires >=3.14,<3.15). A stale pin here makes
+        # uvx fail dependency resolution instantly and Claude Code only
+        # reports "Connection closed". Override with HA_MCP_PYTHON in
+        # docker-compose when upstream moves again.
+        local ha_mcp_python="${HA_MCP_PYTHON:-3.14}"
         server=$(jq -n --arg url "$HOMEASSISTANT_URL" --arg token "$HOMEASSISTANT_TOKEN" \
-          --arg home "$user_home" --arg path "$user_path" '{
+          --arg home "$user_home" --arg path "$user_path" --arg py "$ha_mcp_python" '{
           type: "stdio",
           command: "uvx",
-          args: ["--python", "3.13", "ha-mcp@latest"],
+          args: ["--python", $py, "ha-mcp@latest"],
           env: {HOMEASSISTANT_URL: $url, HOMEASSISTANT_TOKEN: $token, HOME: $home, PATH: $path}
         }')
         ;;
