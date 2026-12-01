@@ -1,0 +1,44 @@
+services:
+  # VS Code Server service
+  vscode-server:
+    # Hostname used inside the Docker network (optional)
+    hostname: vscode-server
+    # Container name (optional) - useful for direct  commands
+    container_name: vscode-server
+
+    # Image to use for the service. By default this uses the prebuilt
+    # image published to GHCR. To build locally instead, remove or
+    # comment out  and uncomment the  block below.
+    image: ghcr.io/luca-bachini-barr/vscode-server:latest
+
+    ports:
+      - 8585:8585
+
+    # Environment variables available inside the container. You can
+    # customize these values;  is the container's listening
+    # port (not the host port).
+    environment:
+      - PORT=8585
+      - PUID=1000 # change to required
+      - PGID=1000 # change to required
+
+      # MCP connectors for the Claude Code extension. Set MCP_CONNECTORS to
+      # a comma-separated list of connectors to auto-configure on
+      # container start; each connector's own env vars below only need to
+      # be set for the connectors you enable. See README.md for details.
+      # - MCP_CONNECTORS=home-assistant,github
+      # - HOMEASSISTANT_URL=https://your-ha-instance
+      # - HOMEASSISTANT_TOKEN=your-long-lived-access-token
+      # - GITHUB_PERSONAL_ACCESS_TOKEN=your-fine-grained-pat
+
+    # Volumes: map host paths into the container. Update host paths as
+    # necessary for your environment.
+    volumes:
+      - ./config:/config
+      - ./data:/home/vscodeuser
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./docker-compose:/docker-compose
+
+    # Networking and restart policy
+    network_mode: my_bridge
+    restart: unless-stopped
